@@ -261,7 +261,8 @@ Status CloudStorageProviderImpl::PrepareOptions(const ConfigOptions& options) {
     return st;
   } else if (cfs_->HasDestBucket()) {
     // create dest bucket if specified
-    if (ExistsBucket(cfs_->GetDestBucketName()).ok()) {
+    auto exists_status = ExistsBucket(cfs_->GetDestBucketName());
+    if (exists_status.ok()) {
       Log(InfoLogLevel::INFO_LEVEL, cfs_->GetLogger(),
           "[%s] Bucket %s already exists", Name(),
           cfs_->GetDestBucketName().c_str());

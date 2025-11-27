@@ -10,6 +10,7 @@
 #include <unordered_map>
 
 #include "cloud/aws/aws_file_system.h"
+#include "cloud/oss/oss_file_system.h"
 #include "cloud/cloud_log_controller_impl.h"
 #include "cloud/cloud_manifest.h"
 #include "cloud/db_cloud_impl.h"
@@ -81,8 +82,8 @@ void CloudFileSystemOptions::Dump(Logger* log) const {
   Header(log, "COptions.delete_cloud_invisible_files_on_open: %d",
          delete_cloud_invisible_files_on_open);
   if (cloud_file_deletion_delay) {
-    Header(log, "          COptions.cloud_file_deletion_delay: %ld",
-           cloud_file_deletion_delay->count());
+    Header(log, "          COptions.cloud_file_deletion_delay: %lld",
+           (long long)cloud_file_deletion_delay->count());
   }
 }
 
@@ -463,6 +464,7 @@ int DoRegisterCloudObjects(ObjectLibrary& library, const std::string& arg) {
   count++;
 
   count += CloudFileSystemImpl::RegisterAwsObjects(library, arg);
+  count += CloudFileSystemImpl::RegisterOssObjects(library, arg);
 
   // Register the Cloud Log Controllers
 
@@ -624,6 +626,56 @@ Status CloudFileSystemEnv::NewAwsFileSystem(
   options.Dump(logger.get());
 
   Status st = AwsFileSystem::NewAwsFileSystem(base_fs, options, logger, cfs);
+  if (st.ok()) {
+    // store a copy of the logger
+    auto* cloud = static_cast<CloudFileSystemImpl*>(*cfs);
+    cloud->info_log_ = logger;
+
+    // start the purge thread only if there is a destination bucket
+    if (options.dest_bucket.IsValid() && options.run_purger) {
+      cloud->purge_thread_ = std::thread([cloud] { cloud->Purger(); });
+    }
+  }
+  return st;
+}
+#endif
+
+// Factory methods for Aliyun OSS file system
+Status CloudFileSystemEnv::NewOssFileSystem(
+    const std::shared_ptr<FileSystem>& base_fs,
+    const std::string& src_bucket_name, const std::string& src_object_prefix,
+    const std::string& src_bucket_region, const std::string& dest_bucket_name,
+    const std::string& dest_object_prefix,
+    const std::string& dest_bucket_region,
+    const CloudFileSystemOptions& _options,
+    const std::shared_ptr<Logger>& logger, CloudFileSystem** cfs) {
+  CloudFileSystemOptions options = _options;
+  options.src_bucket.SetBucketName(src_bucket_name, "");
+  options.src_bucket.SetObjectPath(src_object_prefix);
+  options.src_bucket.SetRegion(src_bucket_region);
+  options.dest_bucket.SetBucketName(dest_bucket_name, "");
+  options.dest_bucket.SetObjectPath(dest_object_prefix);
+  options.dest_bucket.SetRegion(dest_bucket_region);
+  return NewOssFileSystem(base_fs, options, logger, cfs);
+}
+
+#ifndef USE_ALIYUN_OSS
+Status CloudFileSystemEnv::NewOssFileSystem(
+    const std::shared_ptr<FileSystem>& /*base_fs*/,
+    const CloudFileSystemOptions& /*options*/,
+    const std::shared_ptr<Logger>& /*logger*/, CloudFileSystem** /*cfs*/) {
+  return Status::NotSupported("RocksDB Cloud not compiled with Aliyun OSS support");
+}
+#else
+Status CloudFileSystemEnv::NewOssFileSystem(
+    const std::shared_ptr<FileSystem>& base_fs,
+    const CloudFileSystemOptions& options,
+    const std::shared_ptr<Logger>& logger, CloudFileSystem** cfs) {
+  CloudFileSystemEnv::RegisterCloudObjects();
+  // Dump out cloud fs options
+  options.Dump(logger.get());
+
+  Status st = OssFileSystem::NewOssFileSystem(base_fs, options, logger, cfs);
   if (st.ok()) {
     // store a copy of the logger
     auto* cloud = static_cast<CloudFileSystemImpl*>(*cfs);

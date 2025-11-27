@@ -481,6 +481,7 @@ class CloudFileSystem : public FileSystem {
  public:
   static const char* kCloud() { return "cloud"; }
   static const char* kAws() { return "aws"; }
+  static const char* kOss() { return "oss"; }
 
   // Returns the underlying file system
   virtual const std::shared_ptr<FileSystem>& GetBaseFileSystem() const = 0;
@@ -670,6 +671,32 @@ class CloudFileSystemEnv {
                                  const std::shared_ptr<Logger>& logger,
                                  CloudFileSystem** cfs);
   static Status NewAwsFileSystem(const std::shared_ptr<FileSystem>& base_fs,
+                                 const CloudFileSystemOptions& fs_options,
+                                 const std::shared_ptr<Logger>& logger,
+                                 CloudFileSystem** cfs);
+
+  // Create a new Aliyun OSS file system.
+  // src_bucket_name: bucket name suffix where db data is read from
+  // src_object_prefix: all db objects in source bucket are prepended with this
+  // dest_bucket_name: bucket name suffix where db data is written to
+  // dest_object_prefix: all db objects in destination bucket are prepended with
+  // this
+  //
+  // If src_bucket_name is empty, then the associated db does not read any
+  // data from cloud storage.
+  // If dest_bucket_name is empty, then the associated db does not write any
+  // data to cloud storage.
+  static Status NewOssFileSystem(const std::shared_ptr<FileSystem>& base_fs,
+                                 const std::string& src_bucket_name,
+                                 const std::string& src_object_prefix,
+                                 const std::string& src_bucket_region,
+                                 const std::string& dest_bucket_name,
+                                 const std::string& dest_object_prefix,
+                                 const std::string& dest_bucket_region,
+                                 const CloudFileSystemOptions& fs_options,
+                                 const std::shared_ptr<Logger>& logger,
+                                 CloudFileSystem** cfs);
+  static Status NewOssFileSystem(const std::shared_ptr<FileSystem>& base_fs,
                                  const CloudFileSystemOptions& fs_options,
                                  const std::shared_ptr<Logger>& logger,
                                  CloudFileSystem** cfs);

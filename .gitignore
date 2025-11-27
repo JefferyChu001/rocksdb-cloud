@@ -11,6 +11,8 @@ rocksdb.pc
 *.o.tmp
 *.so
 *.so.*
+*.dSYM/
+*.dSYM
 *_test
 *_bench
 *_stress

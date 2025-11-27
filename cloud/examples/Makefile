@@ -10,7 +10,7 @@ endif
 
 .PHONY: clean librocksdb
 
-all: cloud_durable_example clone_example cloud_dump
+all: cloud_durable_example clone_example cloud_dump upload_json_benchmark
 
 cloud_durable_example: librocksdb cloud_durable_example.cc
 	$(CXX) $(CXXFLAGS) $@.cc -o $@ ../../librocksdb.a -I../../include $(OPT) -std=c++11 $(PLATFORM_LDFLAGS) $(PLATFORM_CXXFLAGS) $(EXEC_LDFLAGS)
@@ -21,8 +21,11 @@ clone_example: librocksdb clone_example.cc
 cloud_dump: librocksdb cloud_dump.cc
 	$(CXX) $(CXXFLAGS) $@.cc -o $@ ../../librocksdb.a -I../../include $(OPT) -std=c++11 $(PLATFORM_LDFLAGS) $(PLATFORM_CXXFLAGS) $(EXEC_LDFLAGS)
 
+upload_json_benchmark: librocksdb upload_json_benchmark.cc
+	$(CXX) $(CXXFLAGS) $@.cc -o $@ ../../librocksdb.a -I../../include $(OPT) -std=c++17 $(PLATFORM_LDFLAGS) $(PLATFORM_CXXFLAGS) $(EXEC_LDFLAGS)
+
 clean:
-	rm -rf ./cloud_durable_example  ./clone_example ./cloud_dump
+	rm -rf ./cloud_durable_example  ./clone_example ./cloud_dump ./upload_json_benchmark
 
 librocksdb:
 	cd ../.. && $(MAKE) static_lib

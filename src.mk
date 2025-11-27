@@ -18,6 +18,8 @@ LIB_SOURCES =                                                   \
   cloud/aws/aws_kinesis.cc                                      \
   cloud/aws/aws_retry.cc                                        \
   cloud/aws/aws_s3.cc                                           \
+  cloud/oss/oss_file_system.cc                                  \
+  cloud/oss/oss_storage_provider.cc                             \
   cloud/db_cloud_impl.cc                                        \
   cloud/cloud_file_system.cc                                    \
   cloud/cloud_file_system_impl.cc                               \

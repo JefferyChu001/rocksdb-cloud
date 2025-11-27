@@ -1,13 +1,19 @@
 ## RocksDB-Cloud: A Key-Value Store for Cloud Applications
 
-RocksDB-Cloud is a C++ library that brings the power of RocksDB to AWS, Google Cloud and Microsoft Azure.
+RocksDB-Cloud is a C++ library that brings the power of RocksDB to AWS, Google Cloud, Microsoft Azure, and Aliyun.
 It leverages the power of RocksDB to provide fast key-value access to data stored
 in Flash and RAM systems. It provides for data durability even in the face of
-machine failures by integrations with cloud services like AWS-S3 and Google Cloud
-Services. It allows a cost-effective way to utilize the rich hierarchy of
+machine failures by integrations with cloud services like AWS S3, Google Cloud
+Services, and Aliyun OSS. It allows a cost-effective way to utilize the rich hierarchy of
 storage services (based on RAM, NvMe, SSD, Disk Cold Storage, etc) that are offered by
 most cloud providers. RocksDB-Cloud is developed and maintained by the engineering
 team at Rockset Inc. Start with https://github.com/rockset/rocksdb-cloud/tree/master/cloud.
+
+### Supported Cloud Storage Providers:
+- **AWS S3** - Amazon Simple Storage Service
+- **Aliyun OSS** - Aliyun Object Storage Service (NEW!)
+- **Google Cloud Storage** - Google Cloud Platform
+- **Azure Blob Storage** - Microsoft Azure
 
 RocksDB-Cloud provides three main advantages for AWS environments:
 
